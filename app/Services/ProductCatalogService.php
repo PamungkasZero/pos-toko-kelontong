@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Product;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class ProductCatalogService
@@ -19,22 +18,32 @@ class ProductCatalogService
     public const CACHE_TTL = 600;
 
     /**
-     * Retrieve the products catalog using Cache::remember and accurately detect
-     * whether the data originated from Redis cache or the database.
+     * Retrieve the products catalog as a pure plain PHP array (safe for Laravel 13
+     * cache serialization) and accurately detect whether data came from Redis or Database.
      *
-     * @return array{products: Collection, source: string}
+     * @return array{products: array<int, array{id: int, code: string, name: string, price: int, stock: int}>, source: string}
      */
     public function getCatalog(): array
     {
         $fromCache = true;
 
         try {
+            /** @var array<int, array{id: int, code: string, name: string, price: int, stock: int}> $products */
             $products = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () use (&$fromCache) {
                 $fromCache = false;
 
                 return Product::query()
                     ->orderBy('name')
-                    ->get();
+                    ->get()
+                    ->map(fn (Product $p) => [
+                        'id' => (int) $p->id,
+                        'code' => (string) $p->code,
+                        'name' => (string) $p->name,
+                        'price' => (int) $p->price,
+                        'stock' => (int) $p->stock,
+                    ])
+                    ->values()
+                    ->all();
             });
 
             return [
@@ -46,9 +55,18 @@ class ProductCatalogService
             try {
                 $products = Product::query()
                     ->orderBy('name')
-                    ->get();
+                    ->get()
+                    ->map(fn (Product $p) => [
+                        'id' => (int) $p->id,
+                        'code' => (string) $p->code,
+                        'name' => (string) $p->name,
+                        'price' => (int) $p->price,
+                        'stock' => (int) $p->stock,
+                    ])
+                    ->values()
+                    ->all();
             } catch (\Throwable) {
-                $products = new Collection();
+                $products = [];
             }
 
             return [
