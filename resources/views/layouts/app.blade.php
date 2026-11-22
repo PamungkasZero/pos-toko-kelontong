@@ -150,7 +150,7 @@
         @endif
 
         <!-- Page Content -->
-        <main class="flex-1 p-6 md:p-8">
+        <main class="flex-1 @yield('main_class', 'p-6 md:p-8')">
             @yield('content')
         </main>
 
