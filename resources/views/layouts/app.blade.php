@@ -115,14 +115,16 @@
     <!-- Main Workspace Area -->
     <div class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
 
-        <!-- Slot: Banner Alert Stok Menipis (Global — diaktifkan penuh di Fase 4) -->
-        @if(!empty($globalLowStockCount) && $globalLowStockCount > 0)
+        <!-- Banner Alert Stok Menipis (Global) -->
+        @if(!empty($lowStockCount) && $lowStockCount > 0)
             <div class="bg-red-50 border-b border-red-100 px-6 py-2.5 flex items-center justify-between text-xs text-red-700 no-print">
                 <div class="flex items-center gap-2">
                     <span class="inline-block w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
-                    <span>Terdapat <strong>{{ $globalLowStockCount }}</strong> barang dengan stok menipis (&lt; 5)!</span>
+                    <span>
+                        Terdapat <strong>{{ $lowStockCount }}</strong> barang dengan stok menipis (&lt; 5)@if(!empty($lowStockProducts)) ({{ implode(', ', $lowStockProducts) }}{{ $lowStockCount > count($lowStockProducts) ? ', dll.' : '' }})@endif!
+                    </span>
                 </div>
-                <a href="{{ route('products.index') }}" class="font-medium text-red-700 underline hover:text-red-900">Periksa Barang &rarr;</a>
+                <a href="{{ route('products.index') }}" class="font-medium text-red-700 underline hover:text-red-900 shrink-0">Lihat Daftar Barang &rarr;</a>
             </div>
         @endif
 
@@ -154,10 +156,10 @@
             @yield('content')
         </main>
 
-        <!-- Slot: Footer Status Sistem (Global — diaktifkan penuh di Fase 4) -->
+        <!-- Footer Status Sistem (Global) -->
         <footer class="mt-auto border-t border-gray-100 bg-white/70 px-6 py-2.5 text-xs text-gray-400 flex items-center justify-between no-print">
             <div class="flex items-center gap-2">
-                <span class="inline-block w-2 h-2 rounded-full {{ ($telemetrySource ?? 'Database') === 'Redis cache' ? 'bg-emerald-600' : 'bg-gray-400' }}"></span>
+                <span class="inline-block w-2 h-2 rounded-full {{ ($telemetrySource ?? 'Database') === 'Redis cache' ? 'bg-emerald-500' : 'bg-gray-400' }}"></span>
                 <span>Sumber: {{ $telemetrySource ?? 'Database' }}</span>
             </div>
             <div class="tabular-nums">

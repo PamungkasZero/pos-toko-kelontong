@@ -20,6 +20,7 @@ class TransactionController extends Controller
 
         return view('transactions.index', [
             'sales' => $sales,
+            'dataSource' => 'Database',
         ]);
     }
 

@@ -4,26 +4,29 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Sale;
+use App\Services\ProductCatalogService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PosController extends Controller
 {
+    public function __construct(
+        protected ProductCatalogService $catalogService
+    ) {}
+
     /**
      * Display the POS cashier screen.
      */
     public function index(): View
     {
-        $products = Product::query()
-            ->orderBy('name')
-            ->get();
+        $catalog = $this->catalogService->getCatalog();
 
         return view('pos.index', [
-            'products' => $products,
+            'products' => $catalog['products'],
+            'dataSource' => $catalog['source'],
         ]);
     }
 
@@ -165,12 +168,8 @@ class PosController extends Controller
 
             DB::commit();
 
-            // Invalidate Redis catalog cache safely
-            try {
-                Cache::forget('pos:products:catalog');
-            } catch (\Throwable) {
-                // Ignore cache exception safely
-            }
+            // Invalidate Redis catalog cache right after successful commit
+            $this->catalogService->invalidateCache();
 
             $sale->load('items');
 

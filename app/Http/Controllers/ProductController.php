@@ -5,13 +5,17 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
+use App\Services\ProductCatalogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    public function __construct(
+        protected ProductCatalogService $catalogService
+    ) {}
+
     /**
      * Display a listing of the products.
      */
@@ -28,6 +32,7 @@ class ProductController extends Controller
         return view('products.index', [
             'products' => $products,
             'search' => $search,
+            'dataSource' => 'Database',
         ]);
     }
 
@@ -38,6 +43,7 @@ class ProductController extends Controller
     {
         return view('products.create', [
             'product' => new Product(),
+            'dataSource' => 'Database',
         ]);
     }
 
@@ -48,7 +54,7 @@ class ProductController extends Controller
     {
         Product::create($request->validated());
 
-        $this->invalidateCatalogCache();
+        $this->catalogService->invalidateCache();
 
         return redirect()
             ->route('products.index')
@@ -62,6 +68,7 @@ class ProductController extends Controller
     {
         return view('products.edit', [
             'product' => $product,
+            'dataSource' => 'Database',
         ]);
     }
 
@@ -72,7 +79,7 @@ class ProductController extends Controller
     {
         $product->update($request->validated());
 
-        $this->invalidateCatalogCache();
+        $this->catalogService->invalidateCache();
 
         return redirect()
             ->route('products.index')
@@ -86,22 +93,10 @@ class ProductController extends Controller
     {
         $product->delete();
 
-        $this->invalidateCatalogCache();
+        $this->catalogService->invalidateCache();
 
         return redirect()
             ->route('products.index')
             ->with('success', 'Barang berhasil dihapus.');
-    }
-
-    /**
-     * Invalidate catalog cache safely without leaking credentials.
-     */
-    protected function invalidateCatalogCache(): void
-    {
-        try {
-            Cache::forget('pos:products:catalog');
-        } catch (\Throwable) {
-            // Fail safely if cache/redis is unreachable
-        }
     }
 }
