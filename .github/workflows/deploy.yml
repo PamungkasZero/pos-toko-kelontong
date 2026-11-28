@@ -1,0 +1,13 @@
+name: Deploy ke Dokploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, dokploy]
+    steps:
+      - name: Panggil webhook Dokploy
+        run: |
+          curl -fsS -X POST --max-time 120 --retry 2 "${{ secrets.DOKPLOY_WEBHOOK_URL }}"
