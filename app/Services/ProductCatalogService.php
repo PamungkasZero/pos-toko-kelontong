@@ -48,7 +48,7 @@ class ProductCatalogService
 
             return [
                 'products' => $products,
-                'source' => $fromCache ? 'Redis cache' : 'Database',
+                'source' => $fromCache ? ucfirst((string) config('cache.default')).' cache' : 'Database',
             ];
         } catch (\Throwable) {
             // Safe fallback if Redis driver is unreachable or connection fails

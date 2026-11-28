@@ -276,8 +276,8 @@
     <footer class="bg-white border-t border-slate-200 px-6 py-2 text-xs text-slate-500 flex items-center justify-between shrink-0 no-print">
         <div>
             <span>Sumber: </span>
-            <span class="font-medium {{ ($telemetrySource ?? 'Database') === 'Redis' ? 'text-emerald-700' : 'text-slate-700' }}">
-                {{ ($telemetrySource ?? 'Database') === 'Redis' ? 'Redis cache' : 'Database' }}
+            <span class="font-medium {{ str_ends_with($telemetrySource ?? 'Database', 'cache') ? 'text-emerald-700' : 'text-slate-700' }}">
+                {{ $telemetrySource ?? 'Database' }}
             </span>
         </div>
         <div>
